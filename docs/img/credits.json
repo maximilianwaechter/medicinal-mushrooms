@@ -1,0 +1,32 @@
+{
+ "turkey": {
+  "by": "John Brown",
+  "license": "CC0",
+  "url": "https://www.inaturalist.org/observations/39244917",
+  "gbif": 3079523716
+ },
+ "reishi": {
+  "by": "Christine Braaten",
+  "license": "CC0",
+  "url": "https://www.inaturalist.org/observations/224290722",
+  "gbif": 4901723423
+ },
+ "lions": {
+  "by": "kent ozment",
+  "license": "CC0",
+  "url": "https://www.inaturalist.org/observations/101332520",
+  "gbif": 3415791762
+ },
+ "maitake": {
+  "by": "Samantha Rogers",
+  "license": "CC0",
+  "url": "https://www.inaturalist.org/observations/314354278",
+  "gbif": 5828746431
+ },
+ "chaga": {
+  "by": "Trix Niernberger",
+  "license": "CC0",
+  "url": "https://www.inaturalist.org/observations/101050781",
+  "gbif": 3416199017
+ }
+}

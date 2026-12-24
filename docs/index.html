@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mushroom Season</title>
+<meta name="description" content="Explore 120,755 US sightings of five medicinal mushrooms by place, month and habitat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@500;700&family=Nunito+Sans:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.css" integrity="sha384-uTttxo/aOKbdE5RlD/SPzSDoDmNvGlUYPjONi2MN/b7c9HPSvW07OIuyP7uL6jxK" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header>
+  <h1>Mushroom Season</h1>
+  <nav aria-label="Sections">
+    <button data-view="explore" aria-current="page">Explore</button>
+    <button data-view="seasons">Seasons</button>
+    <button data-view="habitat">Habitat</button>
+    <button data-view="about">About</button>
+  </nav>
+</header>
+
+<main id="explore" class="view">
+  <div id="map" role="region" aria-label="Map of mushroom sightings"></div>
+  <p id="loading" role="status">Loading sightings…</p>
+
+  <section id="panel" aria-label="Filters">
+    <form id="search" role="search">
+      <label class="sr" for="place">State or town</label>
+      <input id="place" list="stateList" placeholder="State or town" autocomplete="off">
+      <datalist id="stateList"></datalist>
+      <button type="submit">Find</button>
+      <button type="button" id="nearMe">Near me</button>
+    </form>
+    <p id="searchMsg" role="status"></p>
+    <div id="cards" role="group" aria-label="Choose mushrooms"></div>
+    <div id="blurb" hidden></div>
+    <div id="placeResult" hidden></div>
+  </section>
+
+  <section id="layers" aria-label="Map layers">
+    <button id="layersToggle" aria-expanded="true" aria-controls="layersBody">Layers</button>
+    <div id="layersBody">
+      <fieldset id="base"><legend>Background</legend>
+        <label><input type="radio" name="base" value="plain" checked> Plain</label>
+        <label><input type="radio" name="base" value="height"> Height</label>
+        <label><input type="radio" name="base" value="land"> Land types</label>
+      </fieldset>
+      <div id="baseKey" hidden></div>
+      <fieldset id="overlay"><legend>Protected land</legend>
+        <label><input type="checkbox" value="F"> <span class="swatch fed"></span>Federal</label>
+        <label><input type="checkbox" value="S"> <span class="swatch stat"></span>State</label>
+      </fieldset>
+      <label class="where">Show sightings
+        <select id="where"><option value="any">Everywhere</option><option value="fed">On federal land</option><option value="stat">On state land</option><option value="both">On either one</option></select>
+      </label>
+      <p id="whereNote" hidden>Leaves out sightings with approximate locations.</p>
+    </div>
+  </section>
+
+  <aside id="sighting" aria-label="Selected sighting" hidden></aside>
+
+  <section id="season" aria-label="Choose a month">
+    <div class="seasonTop">
+      <button id="play" aria-pressed="false">Play the year</button>
+      <strong id="monthName">All year</strong>
+      <span id="countLine" role="status"></span>
+      <label>Year <select id="year"></select></label>
+    </div>
+    <div id="months" role="group" aria-label="Months"></div>
+  </section>
+</main>
+
+<main id="seasons" class="view page" hidden>
+  <h2>Each mushroom keeps its own calendar</h2>
+  <p class="lede" id="seasonLede"></p>
+  <label class="control">Part of the country
+    <select id="region">
+      <option value="all">All states</option><option value="ne">Northeast</option><option value="mw">Midwest</option>
+      <option value="so">South</option><option value="we">West</option>
+    </select>
+  </label>
+  <div id="ridges"></div>
+  <p class="note">Each shape shows how one mushroom’s sightings are spread over the year, so shapes can be compared even though turkey tail is reported far more often. Heights are shares of that mushroom’s own sightings.</p>
+  <details><summary>See the numbers</summary><div class="scroll" id="seasonTable"></div></details>
+</main>
+
+<main id="habitat" class="view page" hidden>
+  <h2>Follow the trees</h2>
+  <p class="lede" id="habitatLede"></p>
+  <label class="control">Part of the country
+    <select id="side"><option value="all">Lower 48 states</option><option value="east">East of 100°W</option><option value="west">West of 100°W</option></select>
+  </label>
+  <h3>Tree cover around each sighting</h3>
+  <div id="canopyChart"></div>
+  <h3>Height above sea level</h3>
+  <div id="elevChart"></div>
+  <p class="note">Dots mark the middle sighting. Thick bars hold the middle half, and thin lines hold the middle 80%. “Land in general” is about 8,200 random spots across the lower 48. People mostly look for mushrooms near trails, parks and towns, so this shows where they are <em>found</em>, not everywhere they grow.</p>
+  <details><summary>See the numbers</summary><div class="scroll" id="habitatTable"></div></details>
+  <h3>On protected land</h3>
+  <p id="protLede"></p>
+  <div id="protChart"></div>
+  <details><summary>See every state</summary><div class="scroll" id="protTable"></div></details>
+  <p class="note">Protected land here means land managed by a federal or state agency to stay protected, plus all state parks. It includes national forests and similar land where logging or grazing may be allowed. City parks, private preserves and military land aren’t counted. Being on protected land doesn’t mean picking is allowed, so check the rules for each place.</p>
+</main>
+
+<main id="about" class="view page" hidden>
+  <h2>About this map</h2>
+  <p class="lede">Every dot is a sighting someone reported, most of them through iNaturalist.</p>
+  <p class="warn"><strong>Don’t use this map to decide what to eat.</strong> Sightings can be misidentified, and several mushrooms have harmful lookalikes. Ask a local expert, and check the rules before picking anything.</p>
+  <h3>How to read it</h3>
+  <ul>
+    <li><strong>More dots don’t mean more mushrooms.</strong> They show where people look and report, which is often near cities and trails. Reporting has also grown over the years.</li>
+    <li>Some locations are approximate, because the observer or website blurred them. Those sightings say so when you open them.</li>
+    <li>Reishi covers the whole <em>Ganoderma</em> group, including the artist’s conk. Many species in it are hard to tell apart.</li>
+    <li>These mushrooms have long been used in traditional medicine. Evidence for most health claims is limited, and this map isn’t medical advice.</li>
+  </ul>
+  <h3>How the data was cleaned</h3>
+  <div class="scroll" id="cleaning"></div>
+  <h3>Sources</h3>
+  <ul>
+    <li>Sightings: GBIF.org (24 December 2026), GBIF Occurrence Download, <a href="https://doi.org/10.15468/dl.ghqq3c">doi.org/10.15468/dl.ghqq3c</a>. For noncommercial use (CC BY-NC 4.0).</li>
+    <li>Tree cover: USDA Forest Service, NLCD Tree Canopy Cover, 2025. Lower 48 states only.</li>
+    <li>Protected land: USGS Gap Analysis Project, <a href="https://doi.org/10.5066/P96WBCHS">PAD-US 4.1</a>, with boundaries simplified for the web.</li>
+    <li>Land types: USGS Annual National Land Cover Database, 2025, grouped into nine types. Lower 48 states only.</li>
+    <li>Elevation: Mapzen terrain tiles on AWS, about 230 m per pixel. State borders: US Census Bureau.</li>
+    <li>Background map: OpenFreeMap, OpenMapTiles and OpenStreetMap contributors. Place search: Nominatim.</li>
+    <li>Species photos, all public domain (CC0): <span id="photoCredits"></span>.</li>
+  </ul>
+  <p>Made by Maximilian Waechter. The <a href="https://tuj97893.shinyapps.io/medmushroom/">first version</a> was an R Shiny dashboard from 2025.</p>
+</main>
+<div id="tip" role="tooltip" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@5.24.2/dist/maplibre-gl.js" integrity="sha384-X6kbdejl82fAIaiA17OIV7LfhWyT6rQvwuUjE6h1+vcrMM+DMjVkzy6lgHDrNksF" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/pmtiles@4.5.0/dist/pmtiles.js" integrity="sha384-pbKNZbDshUsLnZMIVsn/t+j3xEY9PGfuX5Z22l5rcy/obXz3EwaMx1F5d9sRsJMn" crossorigin="anonymous"></script>
+<script src="app.js"></script>
+</body>
+</html>
